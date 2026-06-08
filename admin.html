@@ -16,9 +16,14 @@
   <main class="admin-page"><div id="adminModal" class="admin-page-wrap">
     <div class="modal-box">
       <a class="close admin-back" href="index.html">← Volver a la web</a>
-      <div id="loginPanel" class="hidden" style="display:none!important;"></div>
+      <div id="loginPanel" class="admin-login-panel">
+        <h2>Acceso administrador</h2>
+        <p>Ingresa la clave para continuar.</p>
+        <input id="adminPassword" type="password" placeholder="Clave de administrador" autocomplete="current-password">
+        <button id="loginBtn" type="button">Ingresar</button>
+      </div>
 
-      <div id="adminPanel">
+      <div id="adminPanel" class="hidden">
         <h2>Panel administrador total</h2>
         <div class="admin-tabs">
           <button class="tab active" data-tab="tabSupabase">Supabase</button><button class="tab" data-tab="tabGeneral">General</button>
@@ -133,7 +138,10 @@
   <script src="script.js?v=29"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function(){
+      const ADMIN_PASS_PRIVATE = 'admin1932';
       const modal = document.getElementById('adminModal');
+      const loginBtn = document.getElementById('loginBtn');
+      const pass = document.getElementById('adminPassword');
       const loginPanel = document.getElementById('loginPanel');
       const adminPanel = document.getElementById('adminPanel');
 
@@ -141,19 +149,35 @@
         modal.classList.add('show');
         modal.style.display = 'block';
       }
+
       if(loginPanel){
-        loginPanel.classList.add('hidden');
-        loginPanel.style.display = 'none';
+        loginPanel.classList.remove('hidden');
+        loginPanel.style.display = 'block';
       }
       if(adminPanel){
-        adminPanel.classList.remove('hidden');
+        adminPanel.classList.add('hidden');
       }
 
-      try {
-        if(typeof loadAdminFields === 'function') loadAdminFields();
-      } catch(e) {
-        console.warn(e);
+      function loginAdmin(){
+        if(!pass || !loginPanel || !adminPanel) return;
+        if(pass.value !== ADMIN_PASS_PRIVATE){
+          alert('Clave incorrecta');
+          pass.value = '';
+          pass.focus();
+          return;
+        }
+        loginPanel.classList.add('hidden');
+        loginPanel.style.display = 'none';
+        adminPanel.classList.remove('hidden');
+        try {
+          if(typeof loadAdminFields === 'function') loadAdminFields();
+        } catch(e) {
+          console.warn(e);
+        }
       }
+
+      if(loginBtn) loginBtn.onclick = function(e){ e.preventDefault(); loginAdmin(); };
+      if(pass) pass.addEventListener('keydown', function(e){ if(e.key === 'Enter') loginAdmin(); });
     });
   </script>
 

@@ -1,26 +1,12 @@
-# Club Deportivo Ricardo Méndez V33
+# Club Deportivo Ricardo Méndez V34
 
-Corrección:
-- Se corrigió el error 404 al abrir el administrador.
-- El admin ahora abre en dos rutas:
+Cambio:
+- El administrador vuelve a solicitar clave de ingreso.
+- La clave NO aparece visualmente en la página.
+- Admin disponible en:
   - /admin.html
   - /admin/
-- Se agregó `vercel.json` para evitar problemas de ruta y caché en Vercel.
-- Se mantiene admin sin clave.
 - Se mantiene carga de imágenes con mensaje de carga exitosa.
+- Se mantiene vercel.json para rutas del admin.
 
-IMPORTANTE PARA GITHUB:
-Subir TODOS los archivos y carpetas a la raíz del repositorio, incluyendo:
-- index.html
-- admin.html
-- carpeta admin/
-- script.js
-- styles.css
-- vercel.json
-- service-worker.js
-- imágenes y archivos restantes
-
-En Vercel prueba:
-https://TU-PROYECTO.vercel.app/admin.html
-o
-https://TU-PROYECTO.vercel.app/admin/
+Clave interna actual: admin1932
