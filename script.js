@@ -1155,11 +1155,29 @@ function getSupabaseConfig(){
   try { return JSON.parse(localStorage.getItem(SUPABASE_CONFIG_KEY) || '{}'); }
   catch(e){ return {}; }
 }
+
+function normalizeSupabaseUrl(value){
+  let url = String(value||'').trim();
+
+  // Si el usuario pega solo el Project ID, construir URL completa.
+  if(url && !url.startsWith('http') && !url.includes('.supabase.co')){
+    url = `https://${url}.supabase.co`;
+  }
+
+  // Si pega una URL REST, convertirla a la URL base.
+  url = url.replace(/\/rest\/v1\/?$/,'');
+  url = url.replace(/\/$/,'');
+
+  return url;
+}
+
 function setSupabaseConfig(url, anonKey){
-  localStorage.setItem(SUPABASE_CONFIG_KEY, JSON.stringify({url, anonKey}));
+  const cleanUrl = normalizeSupabaseUrl(url);
+  localStorage.setItem(SUPABASE_CONFIG_KEY, JSON.stringify({url:cleanUrl, anonKey}));
 }
 function initSupabase(){
   const cfg = getSupabaseConfig();
+  if(cfg.url) cfg.url = normalizeSupabaseUrl(cfg.url);
   if(!cfg.url || !cfg.anonKey || !window.supabase){
     supabaseClient = null;
     supabaseOnline = false;
@@ -1640,15 +1658,17 @@ function setup(){$('standingSerieSelect')?.addEventListener('change',renderStand
   await saveAndRenderImageData(d, 'Auspiciador cargado exitosamente.');
 });
  $('syncToSupabase')?.addEventListener('click',async()=>{
+   initSupabase();
    const ok = await testSupabase();
-   if(!ok) return alert('Primero conecta Supabase.');
+   if(!ok) return alert('Supabase no está conectado. Primero presiona GUARDAR CONEXIÓN SUPABASE y verifica URL + Publishable Key.');
    await pushDataToSupabase(getData());
    supabaseStatus.textContent='Estado: datos subidos a Supabase.';
    alert('Datos actuales subidos a Supabase.');
  });
  $('loadFromSupabase')?.addEventListener('click',async()=>{
+   initSupabase();
    const ok = await testSupabase();
-   if(!ok) return alert('Primero conecta Supabase.');
+   if(!ok) return alert('Supabase no está conectado. Primero presiona GUARDAR CONEXIÓN SUPABASE y verifica URL + Publishable Key.');
    const data = await pullDataFromSupabase();
    saveData(data);
    render();
@@ -1673,7 +1693,7 @@ function setup(){$('standingSerieSelect')?.addEventListener('change',renderStand
 });
  const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show'); observer.unobserve(e.target)}}),{threshold:.12}); document.querySelectorAll('.section,.metrics article').forEach(el=>{el.classList.add('reveal'); observer.observe(el)})
 }
-function loadAdminFields(){const d=getData(); const cfg=getSupabaseConfig(); if($('supabaseUrlInput')) supabaseUrlInput.value=cfg.url||''; if($('supabaseAnonInput')) supabaseAnonInput.value=cfg.anonKey||''; if($('supabaseStatus')) supabaseStatus.textContent=supabaseOnline?'Estado: conectado a Supabase.':'Estado: no conectado.'; editClubName.value=d.clubName; editMainTitle.value=d.mainTitle; editSubtitle.value=d.subtitle; editDescription.value=d.description; anniversaryInput.value=d.anniversary; whatsappInput.value=d.whatsapp; instagramInput.value=d.instagram; facebookInput.value=d.facebook; metricSeriesInput.value=d.metrics.series; metricSociosInput.value=d.metrics.socios; metricYearsInput.value=d.metrics.years; metricTitlesInput.value=d.metrics.titles; metricSponsorsInput.value=d.metrics.sponsors; metricAnniversaryInput.value=d.metrics.anniversary; historyInput.value=d.history; historyPhotoUrl.value=d.historyPhoto||''; presidentInput.value=d.president; matchRival.value=d.nextMatch.rival; matchSerie.value=d.nextMatch.serie; matchDate.value=d.nextMatch.date; matchHour.value=d.nextMatch.hour; matchPlace.value=d.nextMatch.place; matchLogoUrl.value=d.nextMatch.logo; renderAdminLists(d)}
+function loadAdminFields(){const d=getData(); const cfg=getSupabaseConfig(); if($('supabaseUrlInput')) supabaseUrlInput.value=cfg.url?normalizeSupabaseUrl(cfg.url):''; if($('supabaseAnonInput')) supabaseAnonInput.value=cfg.anonKey||''; if($('supabaseStatus')) supabaseStatus.textContent=supabaseOnline?'Estado: conectado a Supabase.':'Estado: no conectado.'; editClubName.value=d.clubName; editMainTitle.value=d.mainTitle; editSubtitle.value=d.subtitle; editDescription.value=d.description; anniversaryInput.value=d.anniversary; whatsappInput.value=d.whatsapp; instagramInput.value=d.instagram; facebookInput.value=d.facebook; metricSeriesInput.value=d.metrics.series; metricSociosInput.value=d.metrics.socios; metricYearsInput.value=d.metrics.years; metricTitlesInput.value=d.metrics.titles; metricSponsorsInput.value=d.metrics.sponsors; metricAnniversaryInput.value=d.metrics.anniversary; historyInput.value=d.history; historyPhotoUrl.value=d.historyPhoto||''; presidentInput.value=d.president; matchRival.value=d.nextMatch.rival; matchSerie.value=d.nextMatch.serie; matchDate.value=d.nextMatch.date; matchHour.value=d.nextMatch.hour; matchPlace.value=d.nextMatch.place; matchLogoUrl.value=d.nextMatch.logo; renderAdminLists(d)}
 document.addEventListener('DOMContentLoaded',async()=>{
   setup();
   initSupabase();

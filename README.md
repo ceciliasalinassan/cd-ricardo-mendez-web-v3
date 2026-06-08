@@ -1,20 +1,19 @@
-# Club Deportivo Ricardo Méndez V35
+# Club Deportivo Ricardo Méndez V36
 
-Corrección crítica:
-- Se corrigieron errores de consola:
-  - renderStandings is not defined
-  - renderAdminLists is not defined
-  - renderRequests is not defined
-- El panel admin ya no debe bloquearse al cargar.
-- Ahora podrás guardar conexión Supabase.
-- Mantiene admin con clave oculta, sin mostrar la clave visualmente.
-- Mantiene rutas:
-  - /admin.html
-  - /admin/
+Corrección Supabase:
+- Ahora la Project URL se corrige automáticamente.
+- Acepta:
+  - xzcbdyabzgwfoylipgco
+  - https://xzcbdyabzgwfoylipgco.supabase.co
+  - https://xzcbdyabzgwfoylipgco.supabase.co/rest/v1/
+- El sistema normaliza todo a:
+  https://xzcbdyabzgwfoylipgco.supabase.co
+- Mensajes de error más claros.
+- Antes de subir datos, vuelve a inicializar la conexión Supabase.
+- Mantiene admin con clave oculta.
 
-Después de subir a GitHub:
-1. Redeploy en Vercel.
-2. Abrir /admin.html.
-3. En Project URL usar:
-   https://xzcbdyabzgwfoylipgco.supabase.co
-4. En Publishable Key usar la clave que comienza con sb_publishable_.
+Uso correcto:
+1. Project URL: https://xzcbdyabzgwfoylipgco.supabase.co
+2. Publishable Key: copiar con el botón Copy de Supabase, no escribir manualmente.
+3. Presionar GUARDAR CONEXIÓN SUPABASE.
+4. Recién después presionar SUBIR DATOS ACTUALES A SUPABASE.
