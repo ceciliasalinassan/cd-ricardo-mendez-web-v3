@@ -1430,6 +1430,150 @@ function renderCumulative(){
   t.innerHTML=rows.map((r,i)=>`<tr class="${i===0?'leader':''} ${r.team==='R. Méndez'?'rm-highlight':''}"><td>${i+1}</td><td>${r.team}</td><td>${r.pj}</td><td>${r.pg}</td><td>${r.pe}</td><td>${r.pp}</td><td>${r.gf}</td><td>${r.gc}</td><td>${r.dg>0?'+':''}${r.dg}</td><td>${r.pts}</td></tr>`).join('');
 }
 
+
+/* V35: funciones seguras para evitar errores en Admin */
+function safeNumber(v){ return Number(v)||0; }
+function safeDG(v){ return parseInt(String(v||'0').replace('+','')) || 0; }
+function isRicardoMendezName(name){
+  const n = String(name||'').toLowerCase();
+  return n.includes('méndez') || n.includes('mendez') || n.includes('r. méndez') || n.includes('r. mendez');
+}
+
+function renderStandings(){
+  const sel = $('standingSerieSelect');
+  const tbody = $('standingRows');
+  if(!sel || !tbody) return;
+  const d = getData();
+  const rows = [...((d.standings && d.standings[sel.value]) || [])]
+    .sort((a,b)=> safeNumber(b.pts)-safeNumber(a.pts) || safeDG(b.dg)-safeDG(a.dg));
+
+  tbody.innerHTML = rows.map((r,i)=>`
+    <tr class="${i===0?'leader':''} ${isRicardoMendezName(r.team)?'rm-highlight':''}">
+      <td>${i+1}</td>
+      <td>${r.team||''}</td>
+      <td>${r.pj??0}</td>
+      <td>${r.pg??0}</td>
+      <td>${r.pe??0}</td>
+      <td>${r.pp??0}</td>
+      <td>${r.gf??0}</td>
+      <td>${r.gc??0}</td>
+      <td>${r.dg??'0'}</td>
+      <td>${r.pts??0}</td>
+    </tr>
+  `).join('');
+}
+
+function renderAdminLists(d){
+  d = d || getData();
+  const fill = (id, arr, mapFn) => {
+    const box = $(id);
+    if(!box) return;
+    box.innerHTML = (arr||[]).map((item,i)=>`
+      <div class="admin-list-item">
+        <span>${mapFn(item,i)}</span>
+        <button type="button" onclick="deleteItem('${id}',${i})">Eliminar</button>
+      </div>
+    `).join('');
+  };
+
+  fill('adminNewsList', d.news, x=>`<b>${x.title||''}</b>`);
+  fill('adminMediaList', d.media, x=>`<b>${x.title||''}</b> · ${x.type||''}`);
+  fill('adminFixtureList', d.fixtureImages || d.fixture, x=>`<b>${x.title||x.date||''}</b> ${x.game||''}`);
+  fill('adminSponsorsList', d.sponsors, x=>`<b>${x.name||''}</b>`);
+  fill('adminResultsList', d.results, x=>`<b>${x.date||''}</b> ${x.match||''} ${x.score||''}`);
+  fill('adminDirectivaList', d.directiva, x=>`<b>${x.role||''}</b> · ${x.name||''}`);
+  fill('adminPresidentsList', d.presidents, x=>`<b>${x.name||''}</b> · ${x.period||''}`);
+  fill('adminPalmaresList', d.palmares, x=>`<b>${x.year||''}</b> · ${x.title||''}`);
+  fill('adminTimelineList', d.timeline, x=>`<b>${x.year||''}</b> · ${x.text||''}`);
+}
+
+function renderRequests(){
+  const box = $('requestsList');
+  if(!box) return;
+  const d = getData();
+  box.innerHTML = (d.requests||[]).map((r,i)=>`
+    <div class="admin-list-item">
+      <span><b>${r.name||''}</b> · ${r.rut||''} · ${r.phone||''} · ${r.type||''}</span>
+      <button type="button" onclick="approveRequest(${i})">Aprobar</button>
+      <button type="button" onclick="rejectRequest(${i})">Rechazar</button>
+    </div>
+  `).join('');
+}
+
+function renderCumulative(){
+  const tbody = $('cumulativeRows');
+  if(!tbody) return;
+  const d = getData();
+  const acc = {};
+  Object.values(d.standings||{}).flat().forEach(r=>{
+    const name = isRicardoMendezName(r.team) ? 'R. Méndez' : (r.team||'');
+    if(!acc[name]) acc[name]={team:name,pj:0,pg:0,pe:0,pp:0,gf:0,gc:0,dg:0,pts:0};
+    acc[name].pj += safeNumber(r.pj);
+    acc[name].pg += safeNumber(r.pg);
+    acc[name].pe += safeNumber(r.pe);
+    acc[name].pp += safeNumber(r.pp);
+    acc[name].gf += safeNumber(r.gf);
+    acc[name].gc += safeNumber(r.gc);
+    acc[name].dg += safeDG(r.dg);
+    acc[name].pts += safeNumber(r.pts);
+  });
+  const rows = Object.values(acc).sort((a,b)=>b.pts-a.pts || b.dg-a.dg);
+  tbody.innerHTML = rows.map((r,i)=>`
+    <tr class="${i===0?'leader':''} ${r.team==='R. Méndez'?'rm-highlight':''}">
+      <td>${i+1}</td><td>${r.team}</td><td>${r.pj}</td><td>${r.pg}</td><td>${r.pe}</td><td>${r.pp}</td>
+      <td>${r.gf}</td><td>${r.gc}</td><td>${r.dg>0?'+':''}${r.dg}</td><td>${r.pts}</td>
+    </tr>
+  `).join('');
+}
+
+function rmSeriesRows(){
+  const d = getData();
+  return (typeof SERIES !== 'undefined' ? SERIES : Object.keys(d.standings||{})).map(serie=>{
+    const rows = [...((d.standings && d.standings[serie]) || [])]
+      .sort((a,b)=> safeNumber(b.pts)-safeNumber(a.pts) || safeDG(b.dg)-safeDG(a.dg));
+    const idx = rows.findIndex(r=>isRicardoMendezName(r.team));
+    const rm = idx>=0 ? rows[idx] : null;
+    return {serie, pts:safeNumber(rm?.pts), pos:idx>=0?idx+1:null, dg:rm?.dg||'0'};
+  });
+}
+
+function renderRanking(){
+  const box = $('rankingRows');
+  if(!box) return;
+  const rows = rmSeriesRows().filter(r=>r.pos).sort((a,b)=>b.pts-a.pts);
+  const total = rows.reduce((sum,r)=>sum+r.pts,0);
+  text('rankingTotal', `${total} pts`);
+  box.innerHTML = rows.map((r,i)=>`
+    <div class="ranking-row"><b>${i+1}</b><span>${r.serie}<small>${r.pos}° lugar</small></span><strong>${r.pts} pts</strong></div>
+  `).join('');
+}
+
+function renderPride(){
+  const g = $('prideGrid');
+  if(!g) return;
+  const rows = rmSeriesRows().filter(r=>r.pos).sort((a,b)=>a.pos-b.pos || b.pts-a.pts).slice(0,6);
+  g.innerHTML = rows.map(r=>{
+    const medal = r.pos===1?'🥇':r.pos===2?'🥈':r.pos===3?'🥉':'⚽';
+    return `<article><b>${medal}</b><h3>${r.serie}</h3><p>${r.pos}° lugar · ${r.pts} pts · DG ${r.dg}</p></article>`;
+  }).join('');
+}
+
+function renderSeriesScoreChart(){
+  const chart = $('seriesScoreChart');
+  if(!chart) return;
+  const rows = rmSeriesRows();
+  const max = Math.max(...rows.map(r=>r.pts),1);
+  const total = rows.reduce((a,r)=>a+r.pts,0);
+  text('chartTotalPoints', `${total} pts`);
+  chart.innerHTML = rows.map(r=>`
+    <div class="score-row">
+      <div class="score-label">${r.serie}</div>
+      <div class="score-track"><div class="score-bar" style="width:${Math.max(4,Math.round(r.pts/max*100))}%"></div></div>
+      <div class="score-value">${r.pts} pts</div>
+    </div>
+  `).join('');
+}
+
 function setup(){$('standingSerieSelect')?.addEventListener('change',renderStandings); document.querySelectorAll('.serie-pill').forEach(btn=>btn.addEventListener('click',()=>{$('standingSerieSelect').value=btn.dataset.serie; document.querySelector('#posiciones')?.scrollIntoView({behavior:'smooth'}); renderStandings()}));
  $('memberRequestForm')?.addEventListener('submit',async e=>{e.preventDefault(); const d=getData(),s={name:memberName.value,rut:memberRut.value,phone:memberPhone.value,type:memberType.value}; d.requests.push(s); await onlineSave(d); const msg=`Nueva solicitud de socio Club Deportivo Ricardo Méndez:%0A%0ANombre: ${encodeURIComponent(s.name)}%0ARUT: ${encodeURIComponent(s.rut)}%0ATeléfono: ${encodeURIComponent(s.phone)}%0ATipo: ${encodeURIComponent(s.type)}`; window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${msg}`,'_blank'); e.target.reset(); renderRequests()});
  const openModal=()=>{ const m=$('adminModal'); if(m) m.classList.add('show'); }; $('openAdmin')?.addEventListener('click',openModal); $('openAdminTop')?.addEventListener('click',openModal); $('closeAdmin')?.addEventListener('click',()=>{ const m=$('adminModal'); if(m) m.classList.remove('show'); });

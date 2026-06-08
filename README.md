@@ -1,12 +1,20 @@
-# Club Deportivo Ricardo Méndez V34
+# Club Deportivo Ricardo Méndez V35
 
-Cambio:
-- El administrador vuelve a solicitar clave de ingreso.
-- La clave NO aparece visualmente en la página.
-- Admin disponible en:
+Corrección crítica:
+- Se corrigieron errores de consola:
+  - renderStandings is not defined
+  - renderAdminLists is not defined
+  - renderRequests is not defined
+- El panel admin ya no debe bloquearse al cargar.
+- Ahora podrás guardar conexión Supabase.
+- Mantiene admin con clave oculta, sin mostrar la clave visualmente.
+- Mantiene rutas:
   - /admin.html
   - /admin/
-- Se mantiene carga de imágenes con mensaje de carga exitosa.
-- Se mantiene vercel.json para rutas del admin.
 
-Clave interna actual: admin1932
+Después de subir a GitHub:
+1. Redeploy en Vercel.
+2. Abrir /admin.html.
+3. En Project URL usar:
+   https://xzcbdyabzgwfoylipgco.supabase.co
+4. En Publishable Key usar la clave que comienza con sb_publishable_.
